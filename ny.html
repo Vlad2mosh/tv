@@ -1,0 +1,43 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Угадай мелодию</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff9ef;background:#120f1b radial-gradient(ellipse at 50% 33%,#352047 0,transparent 67%) fixed;font: bold 1.45vw Arial,sans-serif}header,footer,.line,main,.row{display:flex;align-items:center}header,footer{justify-content:space-between;padding:0 5vw;height:12vh}header{font-size:1.75vw;letter-spacing:-.05em}header b{font-size:1.35vw;background:#ffffff10;border:1px solid #ffffff20;border-radius:4em;padding:.6em 1em;letter-spacing:0}em{color:#dafa73;font-style:normal}main{min-height:77vh;justify-content:center;flex-direction:column;text-align:center;padding:2vh 0}h1{font-size:6.4vw;letter-spacing:-.066em;margin:0;line-height:1.05}p{color:#c7bdd6;font-weight:400;margin:1.1em 0 2.5em}button{color:inherit;background:#32293f;border:0;border-radius:1vw;cursor:pointer;font:inherit;padding:1em;position:relative}button:focus{outline:3px solid white;outline-offset:5px;z-index:2}button:hover{filter:brightness(1.09)}.tile{width:16.5vw;height:21vw;overflow:hidden;padding:0;background:var(--c);color:#17131e;text-align:left;margin:0 .88vw;transition:transform .18s}.tile:focus{transform:translateY(-.65vw)}.tile strong{position:absolute;top:8%;left:9%;font-size:1.95vw;letter-spacing:-.045em}.disc{position:absolute;width:106%;height:auto;left:8%;top:30%;border-radius:50%;box-shadow:-.5vw .6vw 1.2vw #180d2644}.tile span{position:absolute;left:9%;bottom:8%;font-size:1.1vw;padding:.48em .8em;border-radius:2em;background:#fff9ef}.tile:disabled{opacity:.55}.row{justify-content:center}footer{height:11vh;justify-content:center;color:#bbb2c9;font-weight:400;font-size:1.16vw}kbd{border:1px solid #ffffff45;padding:.28em .55em;border-radius:.45em;font:bold 1em Arial;color:white;margin:0 .6em 0 1.6em}.answers{width:64vw;display:flex;flex-wrap:wrap;justify-content:center}.answers button{width:47%;margin:1%;font-size:1.7vw}.accent,.good{background:#dafa73;color:#171321}.bad{background:#ff948b;color:#171321}h2{font-size:3.7vw;letter-spacing:-.05em;margin:.45em 0}.player{border-radius:3em;margin:1em 0;background:#ffffff18;padding:.8em 1.4em}.next{margin-top:1.2em}.logo{display:flex;align-items:center}.logo i{display:block;width:.26em;border-radius:.3em;background:#dafa73;margin-right:.11em}.logo span{margin-left:.45em}small{font-size:1.3vw;color:#dcc7ff}#note{margin-top:.7em}
+@media(max-aspect-ratio:1/1){body{font-size:4vw}header{font-size:5vw;height:10vh}header b,small{font-size:3.6vw}h1{font-size:10vw}p{margin:1em 0 1.5em}.row{flex-wrap:wrap}.tile{width:40vw;height:43vw;margin:2vw;border-radius:3vw}.tile strong{font-size:5vw}.tile span{font-size:3vw}.answers{width:92vw}.answers button{font-size:4vw;width:98%;border-radius:3vw}h2{font-size:7vw}footer{display:none}button:focus{outline-offset:2px}}
+.tile{width:26vw;height:20vw}.tile strong{font-size:2.4vw}.disc{width:85%;left:28%;top:33%}.answers button{width:85%;padding:.72em}.setup{margin-top:2em;font-size:1.2em;padding:.6em 1em}h2{max-width:85vw;font-size:3vw}.file{margin:.25em;padding:.5em;width:80vw}h1{font-size:5vw}body{background:radial-gradient(ellipse at top,#15483e,#08151d 74%)}@media(max-aspect-ratio:1/1){.tile{width:80vw;height:28vw}.disc{width:55%;left:55%;top:12%}.tile strong{font-size:5vw}.tile span{font-size:3vw}h1{font-size:8vw}h2{font-size:6vw}.setup{margin-top:.7em}small{font-size:4vw}}</style>
+<header><div class="logo"><i style="height:.65em"></i><i style="height:1.35em"></i><i style="height:.95em"></i><i style="height:1.65em"></i><i style="height:.7em"></i><span>Меломан</span></div><b id="score"></b></header>
+<main id="game"></main><footer><kbd>← ↑ ↓ →</kbd> Выбор <kbd>OK</kbd> Подтвердить</footer>
+<audio id="song"></audio>
+<script>
+var data=[['Новогодние РФ','#ff9985'],['Новогодние мира','#94dfef'],['Популярные','#e2f790']];
+var songs=[
+['Покинула чат (новогодняя версия)','Клава Кока',2020],
+['Новогодняя','TIMOFEEW и Леонид Максименко',2023],
+['С Новым годом, россияне!','Сосо и Сандра Павлиашвили',2024],
+['Merry Christmas','Ed Sheeran и Elton John',2021],
+['DJ Play a Christmas Song','Cher',2023],
+['XMAS','Kylie Minogue',2025],
+['Flowers','Miley Cyrus',2023],
+['Beautiful Things','Benson Boone',2024],
+['APT.','ROSÉ и Bruno Mars',2024]];
+var g=document.getElementById('game'),s=document.getElementById('song'),done=[],points=0,num=0,files={},time;
+function score(){document.getElementById('score').innerHTML='★ '+points+' из 9'}
+function mix(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=a[j];a[j]=a[i];a[i]=v}return a}
+function btn(t,fn,cl,parent){var b=document.createElement('button');b.textContent=t;b.onclick=fn;b.className=cl||'';(parent||g).appendChild(b);return b}
+function disc(el,i){
+var c=el.getContext('2d');c.translate(350,350);
+for(var j=0;j<1800;j++){var a=j*Math.PI/900,l=12+40*Math.pow(Math.cos(a+i*.33+.8),12)+14*Math.pow(Math.sin(a+i*.33+.6),8);c.fillStyle='rgb('+Math.floor(l)+','+Math.floor(l*.95)+','+Math.floor(l+7)+')';c.beginPath();c.moveTo(0,0);c.arc(0,0,350,a,a+.006);c.fill()}
+function ring(r,color,w){c.beginPath();c.arc(0,0,r,0,7);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+for(j=135;j<344;j+=4)ring(j,j%44==3?'#000000ad':'#ffffff21',1.6);
+ring(345,'#111016',8);ring(63,data[i][1],125);ring(112,'#161221',2);ring(34,'#161221',2);ring(8,'#161221',16);
+c.fillStyle='#161221';c.font='bold 34px Arial';c.textAlign='center';c.fillText('★',0,-57);c.font='bold 18px Arial';c.fillText('MELOMAN',0,79)
+}
+
+function stop(){clearTimeout(time);s.pause()}
+function home(){stop();score();g.innerHTML='<h1>❄ Угадай мелодию</h1><p>Новогодняя игра · '+num+' из 9 пройдено</p><div class="row"></div>';var row=g.lastChild;
+data.forEach(function(q,i){var remaining=[3*i,3*i+1,3*i+2].filter(function(j){return !done[j]});var b=btn('',function(){ask(mix(remaining)[0])},'tile',row);b.style.backgroundColor=q[1];b.innerHTML='<strong>'+q[0]+'</strong><canvas class="disc" width="700" height="700"></canvas><span>'+ (remaining.length?'Осталось: '+remaining.length:'✓ Готово')+'</span>';disc(b.children[1],i);b.disabled=!remaining.length});btn('Добавить музыку · '+Object.keys(files).length+'/9',setup,'setup');g.querySelector('button:enabled').focus()}
+function setup(){g.innerHTML='<h2>Выберите записи на этом устройстве</h2><small>Без записи будет подсказка. Файлы остаются на устройстве до перезагрузки страницы.</small>';btn('К игре',home,'setup').focus();songs.forEach(function(q,i){var f=document.createElement('input');f.type='file';f.accept='audio/*';f.hidden=true;var b=btn((files[i]?'✓ ':'+ ')+q[1]+' — '+q[0],function(){f.click()},'file');f.onchange=function(){if(f.files.length){if(files[i])URL.revokeObjectURL(files[i]);files[i]=URL.createObjectURL(f.files[0]);b.textContent='✓ '+q[1]+' — '+q[0]}};g.appendChild(f)});btn('К игре',home)}
+function ask(n){var cat=Math.floor(n/3),q=songs[n];g.innerHTML='<small>'+data[cat][0]+' · '+(num+1)+' / 9</small><h2>Кто исполняет «'+q[0]+'»?</h2><small>'+q[2]+'</small>';var h=g.querySelector('h2');
+if(files[n]){h.textContent='Кто исполняет эту песню?';s.src=files[n];function play(){stop();s.currentTime=0;var r=s.play();if(r&&r.catch)r.catch(function(){h.textContent='Кто исполняет «'+q[0]+'»?'});time=setTimeout(stop,15000)}btn('↻ Повторить',play,'player');play()}
+var list=document.createElement('div');list.className='answers';g.appendChild(list);var buttons={};mix([3*cat,3*cat+1,3*cat+2]).forEach(function(i){buttons[i]=btn(songs[i][1],function(){if(done[n])return;stop();done[n]=1;num++;if(n==i)points++;score();Object.keys(buttons).forEach(function(k){buttons[k].disabled=true});buttons[i].className='bad';buttons[n].className='good';h.textContent=(n==i?'Верно! ':'Ответ: ')+q[1]+' — '+q[0];btn(num==9?'Результат':'Выбрать тему',num==9?end:home,'accent next').focus()},'',list)});list.firstChild.focus()}
+function end(){stop();g.innerHTML='<h1>'+points+' из 9</h1><p>С Новым годом!</p>';btn('Сыграть ещё',function(){points=num=0;done=[];home()},'accent').focus()}
+document.onkeydown=function(e){var k=e.keyCode,bs=g.querySelectorAll('button:enabled'),i=Array.prototype.indexOf.call(bs,document.activeElement);if(k==13||k==32){e.preventDefault();if(!e.repeat&&i>=0)bs[i].click();return}if(k<37||k>40)return;e.preventDefault();bs[(i+(k<39?-1:1)+bs.length)%bs.length].focus()};home()
+</script></html>
