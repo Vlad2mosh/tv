@@ -7,12 +7,6 @@
 <main id="game"></main><footer><kbd>← ↑ ↓ →</kbd> Выбор <kbd>OK</kbd> Подтвердить</footer>
 <audio id="song"></audio>
 <script>
-var demo=[
-['Фортепиано','#c5a5ff','Как называется пьеса?',['Лунная соната','К Элизе','Турецкий марш','Грёзы'],1,'Людвиг ван Бетховен'],
-['Рождество','#ff906d','Какая песня звучит?',['Тихая ночь','Бубенцы','О ёлочка','Щедрик'],0,'Франц Грубер'],
-['Балет','#87dafb','Из какого балета эта тема?',['Щелкунчик','Спящая красавица','Жизель','Лебединое озеро'],3,'Пётр Чайковский'],
-['Серенады','#e1f879','Кто написал эту серенаду?',['Бах','Гайдн','Моцарт','Шуберт'],2,'Маленькая ночная серенада'],
-['Природа','#ffacd3','Какое время суток изобразил Григ?',['Ночь','Утро','Полдень','Вечер'],1,'«Утро» из сюиты «Пер Гюнт»']];
 var g=document.getElementById('game'),s=document.getElementById('song'),done=[],points=0,num=0,current=0,mode=0;
 function score(){document.getElementById('score').innerHTML='<em>★</em> &nbsp;'+points+' из '+data.length}
 function disc(el,i){
@@ -38,18 +32,32 @@ var files={},data=[],groups=[],names=[],timer,menuIndex=0;
 function stop(){clearTimeout(timer);s.pause()}
 function button(t,fn,cls,p){var b=document.createElement('button');b.textContent=t;b.onclick=fn;b.className=cls||'next';(p||g).appendChild(b);return b}
 function reset(){done=[];points=num=0;menuIndex=0;home()}
-function classic(){names=['Фортепиано','Рождество','Оркестр'];groups=[0,1,2,2,2];data=demo;reset()}
-function modern(){data=[];groups=[];names=titles;tracks.forEach(function(t,i){if(!files[i])return;var a=Math.floor(i/3),opts=tracks.slice(3*a,3*a+3).map(function(v){return v[0]});opts.push(['Покинула чат','Santa Can’t You Hear Me','APT.'][a]);for(var j=3;j>0;j--){var k=Math.floor(Math.random()*(j+1)),v=opts[j];opts[j]=opts[k];opts[k]=v}groups.push(a);data.push([titles[a],colors[a],'Какая песня звучит?',opts,opts.indexOf(t[0]),t[1],files[i]])});reset()}
-function setup(){stop();mode=0;g.innerHTML='<h2>Записи для игры</h2><small>Выберите аудио на этом устройстве. Записи доступны до перезагрузки страницы.</small>';button('Назад',home).focus();tracks.forEach(function(t,i){if(i%3==0){var h=document.createElement('h3');h.textContent=titles[i/3];g.appendChild(h)}var f=document.createElement('input');f.type='file';f.accept='audio/*';f.hidden=true;var b=button((files[i]?'✓ ':'+ ')+t[1]+' — '+t[0],function(){f.click()},'file');f.onchange=function(){if(f.files.length){files[i]=URL.createObjectURL(f.files[0]);b.textContent='✓ '+t[1]+' — '+t[0];start.disabled=false}};g.appendChild(f)});var start=button('Начать с выбранными записями',modern,'accent next');start.disabled=!Object.keys(files).length}
-function left(a){var arr=[];groups.forEach(function(v,i){if(a==v&&!done[i])arr.push(i)});return arr}
-function home(){stop();mode=0;score();g.innerHTML='<h1>Угадай мелодию</h1><p>'+(names==titles?'Хиты':'Классика')+' · '+num+' из '+data.length+' пройдено</p><div class="row"></div>';var row=g.lastChild;
-names.forEach(function(t,i){var r=left(i),b=button('',function(){menuIndex=i;ask(r[0])},'tile',row);b.style.backgroundColor=colors[i];b.innerHTML='<strong>'+t+'</strong><canvas class="disc" width="700" height="700"></canvas><span>'+(r.length?'Осталось: '+r.length:groups.indexOf(i)<0?'Нет записей':'Пройдено')+'</span>';disc(b.children[1],i);b.disabled=!r.length});button('Хиты 2020–2026 · Добавить записи',setup);if(names==titles)button('Классика',classic);(row.children[menuIndex].disabled?g.querySelector('button:enabled'):row.children[menuIndex]).focus()}
-function play(){clearTimeout(timer);timer=setTimeout(stop,15000);s.currentTime=0;var r=s.play();if(r&&r.catch)r.catch(function(){if(mode==1)document.getElementById('play').innerHTML='▶ Включить мелодию'})}
-function ask(i){current=i;mode=1;var q=data[i];g.innerHTML='<small style="color:'+q[1]+'">'+names[groups[i]]+' · Вопрос '+(num+1)+' из '+data.length+'</small><h2>'+q[2]+'</h2><button class="player" id="play">↻ Повторить мелодию</button><div class="answers"></div><div id="note" role="status"></div>';document.getElementById('play').onclick=play;q[3].forEach(function(v,k){var b=document.createElement('button');b.textContent=v;b.onclick=function(){answer(k)};g.querySelector('.answers').appendChild(b)});g.querySelector('.answers button').focus();s.src=q[6]||i+'.mp3';play()}
-function answer(k){if(mode!=1)return;mode=2;s.pause();var q=data[current],ok=k==q[4];num++;if(ok)points++;score();done[current]=ok?'✓ Верно':'✕ Ошибка';var bs=g.querySelectorAll('.answers button');bs[k].className='bad';bs[q[4]].className='good';for(var j=0;j<4;j++)bs[j].disabled=true;
 
-var note=g.lastChild;note.textContent=(ok?'Верно! ':'Правильный ответ — ')+q[3][q[4]]+' · '+q[5];var box=document.createElement('div');box.className='actions';g.appendChild(box);var r=left(groups[current]);if(num==data.length){button('Результат',end,'next accent',box)}else{if(r.length)button('Дальше в этой теме',function(){ask(r[0])},'next accent',box);else note.textContent+=' · Тема пройдена';button('Выбрать тему',home,'next',box)}box.firstChild.focus()}
-function end(){stop();mode=3;g.innerHTML='<h1>'+points+' из '+data.length+'</h1><p>Игра окончена</p>';button('Играть ещё раз',reset,'accent').focus()}
-document.onkeydown=function(e){var k=e.keyCode,bs=g.querySelectorAll('button:enabled'),i=Array.prototype.indexOf.call(bs,document.activeElement);if(k==13||k==32){e.preventDefault();if(!e.repeat&&i>=0)bs[i].click();return}if(k<37||k>40)return;e.preventDefault();var d=k<39?-1:1;if(mode==1&&innerWidth>innerHeight&&(k==38||k==40)){i=k==38?Math.max(0,i-2):i==0?1:i<3?i+2:0}else i=(i+d+bs.length)%bs.length;bs[i].focus()};classic()
+function modern(){data=[];groups=[];names=titles;tracks.forEach(function(t,i){var a=Math.floor(i/3),opts=tracks.slice(3*a,3*a+3).map(function(v){return v[0]});opts.push(['Покинула чат','Santa Can’t You Hear Me','APT.'][a]);for(var j=3;j>0;j--){var k=Math.floor(Math.random()*(j+1)),v=opts[j];opts[j]=opts[k];opts[k]=v}groups.push(a);data.push([titles[a],colors[a],'Какая песня звучит?',opts,opts.indexOf(t[0]),t[1],files[i]])});reset()}
+function setup(a){
+stop();mode=0;var all=typeof a!=='number';
+g.innerHTML='<h2>'+(all?'Записи для игры':titles[a])+'</h2><small>Выберите песни на этом устройстве. Они останутся в браузере до обновления страницы.</small>';
+var back=button('К темам',home),panel=document.createElement('div');g.appendChild(panel);
+var bulk=document.createElement('input');bulk.type='file';bulk.multiple=true;bulk.accept='audio/*';bulk.hidden=true;panel.appendChild(bulk);
+button('Выбрать несколько файлов',function(){bulk.click()},'next',panel);
+var info=document.createElement('p');info.style.margin='1em';g.appendChild(info);
+var labels={};
+function attach(i,f){if(files[i])URL.revokeObjectURL(files[i]);files[i]=URL.createObjectURL(f);if(labels[i])labels[i].textContent='✓ '+tracks[i][1]+' — '+tracks[i][0]}
+function clean(x){return x.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'')}
+bulk.onchange=function(){var count=0;Array.prototype.forEach.call(bulk.files,function(f){var n=clean(f.name);tracks.forEach(function(t,i){if(n.indexOf(clean(t[0].split(' (')[0]))>=0){attach(i,f);count++}})});info.textContent='Распознано: '+count+' из '+bulk.files.length+'. Остальные можно выбрать по одному.';back.focus()};
+tracks.forEach(function(t,i){if(!all&&Math.floor(i/3)!=a)return;if(all&&i%3==0){var h=document.createElement('h3');h.textContent=titles[i/3];g.appendChild(h)}var f=document.createElement('input');f.type='file';f.accept='audio/*';f.hidden=true;labels[i]=button((files[i]?'✓ ':'+ ')+t[1]+' — '+t[0],function(){f.click()},'file');f.onchange=function(){if(f.files.length)attach(i,f.files[0])};g.appendChild(f)});button('К темам',home,'next accent');back.focus()}
+function ready(a){return left(a).filter(function(i){return !!files[i]})}
+function left(a){var arr=[];groups.forEach(function(v,i){if(a==v&&!done[i])arr.push(i)});return arr}
+function home(){stop();mode=0;score();g.innerHTML='<h1>Угадай мелодию</h1><p>'+'2020–2026'+' · '+num+' из '+data.length+' пройдено</p><div class="row"></div>';var row=g.lastChild;
+names.forEach(function(t,i){var r=left(i),b=button('',function(){menuIndex=i;var pool=ready(i);if(!pool.length)return setup(i);ask(pool[Math.floor(Math.random()*pool.length)])},'tile',row);b.style.backgroundColor=colors[i];b.innerHTML='<strong>'+t+'</strong><canvas class="disc" width="700" height="700"></canvas><span>'+(r.length?(ready(i).length?'Готово: '+ready(i).length+' из '+r.length:r.length+' из 3 без аудио'):'Пройдено')+'</span>';disc(b.children[1],i);b.disabled=!r.length});button('Добавить записи · '+Object.keys(files).length+'/9',setup);(row.children[menuIndex].disabled?g.querySelector('button:enabled'):row.children[menuIndex]).focus()}
+var heard=false;s.onplaying=function(){if(mode==1){heard=true;clearTimeout(timer);timer=setTimeout(stop,15000);document.getElementById('note').textContent=''}};s.onerror=function(){if(mode!=1)return;mode=0;g.innerHTML='<h2>Запись не открылась</h2>';button('Заменить запись',function(){setup(groups[current])}).focus();button('К темам',home)};
+function play(){clearTimeout(timer);s.currentTime=0;var r=s.play();if(r&&r.catch)r.catch(function(){if(mode==1)document.getElementById('play').innerHTML='▶ Включить мелодию'})}
+function ask(i){if(!files[i])return setup(groups[i]);heard=false;current=i;mode=1;var q=data[i];g.innerHTML='<small style="color:'+q[1]+'">'+names[groups[i]]+' · Вопрос '+(num+1)+' из '+data.length+'</small><h2>'+q[2]+'</h2><button class="player" id="play">↻ Повторить мелодию</button><div class="answers"></div><div id="note" role="status"></div>';document.getElementById('play').onclick=play;q[3].forEach(function(v,k){var b=document.createElement('button');b.textContent=v;b.onclick=function(){answer(k)};g.querySelector('.answers').appendChild(b)});g.querySelector('.answers button').focus();s.src=files[i];play()}
+function answer(k){if(mode!=1)return;if(!heard){document.getElementById('note').textContent='Сначала включите мелодию';return;}mode=2;stop();var q=data[current],ok=k==q[4];num++;if(ok)points++;score();done[current]=ok?'✓ Верно':'✕ Ошибка';var bs=g.querySelectorAll('.answers button');bs[k].className='bad';bs[q[4]].className='good';for(var j=0;j<4;j++)bs[j].disabled=true;
+
+var note=g.lastChild;note.textContent=(ok?'Верно! ':'Правильный ответ — ')+q[3][q[4]]+' · '+q[5];var box=document.createElement('div');box.className='actions';g.appendChild(box);var r=ready(groups[current]);if(num==data.length){button('Результат',end,'next accent',box)}else{if(r.length)button('Дальше в этой теме',function(){ask(r[0])},'next accent',box);else if(!left(groups[current]).length)note.textContent+=' · Тема пройдена';button('Выбрать тему',home,'next',box)}box.firstChild.focus()}
+function end(){stop();mode=3;g.innerHTML='<h1>'+points+' из '+data.length+'</h1><p>Игра окончена</p>';button('Играть ещё раз',modern,'accent').focus()}
+document.onkeydown=function(e){var k=e.keyCode,bs=g.querySelectorAll('button:enabled'),i=Array.prototype.indexOf.call(bs,document.activeElement);if(k==13||k==32){e.preventDefault();if(!e.repeat&&i>=0)bs[i].click();return}if(k<37||k>40)return;e.preventDefault();var d=k<39?-1:1;if(mode==1&&innerWidth>innerHeight&&(k==38||k==40)){i=k==38?Math.max(0,i-2):i==0?1:i<3?i+2:0}else i=(i+d+bs.length)%bs.length;bs[i].focus()};modern()
 </script></html>
+
 
