@@ -19,7 +19,7 @@ body{background-color:#0d1022;background-image:radial-gradient(ellipse at 50% 30
 .options{width:34vw;margin-left:3vw;text-align:left}.options button{display:block;width:100%;margin:1.25vh 0;font-size:1.56vw;padding:.82em 1em;text-align:left;line-height:1.15}.options button:disabled{opacity:1}.options small{color:#ffce90}.options h2{margin:.35em 0;font-size:2.9vw}
 #feedback{margin-top:2vh;min-height:1.3em}.filmnav button{padding:.75em 1.15em}
 @media(max-aspect-ratio:1/1){.tile{width:83vw;height:40vw;margin:2.4vw}.tile strong{font-size:6.4vw}.frame{width:88vw;height:49.5vw}.options{width:88vw;margin:4vw 0 0}.options h2{font-size:6vw}.options button{font-size:4vw;margin:2vw 0}.cinema{flex-direction:column}}
-</style>
+.voice{position:absolute;top:3.3vh;left:50%;transform:translateX(-50%);border-radius:3em;font-size:1.28vw;padding:.65em 1.15em;color:#ffce90}.voice[aria-pressed=false]{color:#eee}@media(max-aspect-ratio:1/1){.voice{font-size:3vw;top:3vh}header .logo span{font-size:3.4vw}}</style>
 <header><div class="logo"><i style="height:.65em"></i><i style="height:1.35em"></i><i style="height:.95em"></i><i style="height:1.65em"></i><i style="height:.7em"></i><span>Игротека</span></div><b id="score"></b></header>
 <main id="game"></main><footer><kbd>← ↑ ↓ →</kbd> Выбор <kbd>OK</kbd> Подтвердить</footer>
 <audio id="song"></audio>
@@ -50,13 +50,38 @@ function modern(){
  groups.push(0);data.push([names[0],colors[0],prompt,opts,opts.indexOf(t[0])])
  });home()
 }
-function nextSong(){ask(order[num])}
+function nextSong(){score();ask(order[num])}
 var movies=[["Ирония судьбы, или С лёгким паром!", "Служебный роман", "Вокзал для двоих", "Москва слезам не верит"], ["Иван Васильевич меняет профессию", "Кин-дза-дза!", "Формула любви", "Человек с бульвара Капуцинов"], ["Карнавальная ночь", "Девчата", "Весёлые ребята", "Девушка без адреса"], ["Джентльмены удачи", "Бриллиантовая рука", "Кавказская пленница", "Операция «Ы»"], ["Чародеи", "Старый Новый год", "Обыкновенное чудо", "Гостья из будущего"], ["Ёлки 1914", "Бедная Саша", "Зигзаг удачи", "Приходи на меня посмотреть"], ["Отпуск по обмену", "Пока ты спал", "Неспящие в Сиэтле", "Интуиция"], ["Реальная любовь", "Дневник Бриджит Джонс", "Рождество на двоих", "Ноттинг Хилл"], ["Крепкий орешек", "Смертельное оружие", "Скорость", "Захват"], ["Рождественская история", "Хранитель времени", "Семьянин", "Чудо на 34-й улице"], ["Рождественские хроники", "Санта-Клаус", "Рождество с неудачниками", "Секретная служба Санта-Клауса"], ["Клаус", "Хранители снов", "Снежная королева", "Холодное сердце"], ["Титаник", "Посейдон", "Перл-Харбор", "В сердце моря"], ["Назад в будущее", "Форсаж", "Такси", "Угнать за 60 секунд"], ["Начало", "Матрица", "Доктор Стрэндж", "Довод"], ["Интерстеллар", "Гравитация", "Марсианин", "Пассажиры"], ["Пираты Карибского моря", "Остров сокровищ", "Хозяин морей", "Круиз по джунглям"], ["Форрест Гамп", "Терминал", "Зелёная миля", "Изгой"], ["Ёлки", "Страна ОЗ", "С Новым годом, мамы!", "Снежный ангел"], ["Тариф Новогодний", "Питер FM", "Громкая связь", "Мой парень — ангел"], ["Полицейский с Рублёвки. Новогодний беспредел", "Особенности национальной охоты", "Самый лучший день", "Горько!"], ["Серебряные коньки", "Лёд", "Снегурочка против всех", "Последний богатырь"], ["Морозко", "Варвара-краса, длинная коса", "По щучьему велению", "Марья-искусница"], ["Двенадцать месяцев", "Золушка", "Снежная сказка", "Три орешка для Золушки"], ["Один дома", "Трудный ребёнок", "Богатенький Ричи", "Деннис-мучитель"], ["Полярный экспресс", "Рождественский поезд", "Гарри Поттер и философский камень", "Хроники Нарнии"], ["Эльф", "Ноэль", "Санта и компания", "Мальчик по имени Рождество"], ["Плохой Санта", "Пережить Рождество", "Несносные боссы", "Очень плохие мамочки 2"], ["Подарок на Рождество", "Дети без присмотра", "Мистер Бин", "Четыре Рождества"], ["Гринч — похититель Рождества", "Кошмар перед Рождеством", "Рождество Маппетов", "Рождественская сказка"]];
+var spokenOrder=[[1, 0, 3, 2], [1, 2, 0, 3], [3, 2, 1, 0], [3, 2, 0, 1], [3, 2, 0, 1], [2, 1, 3, 0], [0, 1, 2, 3], [1, 3, 2, 0], [3, 0, 2, 1], [0, 3, 1, 2], [0, 1, 3, 2], [1, 3, 0, 2], [3, 1, 2, 0], [1, 0, 3, 2], [3, 0, 1, 2], [1, 0, 3, 2], [2, 1, 3, 0], [0, 2, 1, 3], [3, 1, 2, 0], [2, 0, 1, 3], [2, 0, 1, 3], [0, 1, 3, 2], [2, 1, 3, 0], [1, 3, 0, 2], [2, 3, 0, 1], [3, 0, 2, 1], [3, 0, 1, 2], [2, 1, 0, 3], [2, 0, 3, 1], [2, 3, 1, 0]];
+var reader=document.createElement('audio'),readOn=true;
+reader.preload='none';
+try{readOn=localStorage.getItem('movieRead')!=='off'}catch(e){}
+function quiet(){reader.pause();reader.onerror=null}
+function readChoices(id){
+ var label=function(){return readOn?'Озвучка: вкл.':'Озвучка: выкл.'};
+ var ctrl=button(label(),function(){
+  readOn=!readOn;ctrl.textContent=label();ctrl.setAttribute('aria-pressed',String(readOn));
+  try{localStorage.setItem('movieRead',readOn?'on':'off')}catch(e){}
+  if(!readOn)quiet();else if(!started)startReading()
+ },'voice',g);
+ ctrl.setAttribute('aria-pressed',String(readOn));
+ var started=false;
+ function startReading(){
+  if(mode!==4||started||!readOn)return;
+  started=true;
+  function failed(){if(mode===4&&readOn&&g.contains(ctrl))ctrl.textContent='Звук недоступен'}
+  reader.onerror=failed;
+  reader.src='options'+id+'.mp3';
+  var p=reader.play();if(p&&p.catch)p.catch(failed);
+ }
+ if(readOn)startReading()
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden)quiet()});
 var seq=[],step=0,wins=0,sel=0;
 function resetMovies(){step=wins=0;seq=mix(movies.map(function(t,i){return i}))}
 resetMovies();
 function home(){
- stop();mode=0;document.getElementById('score').textContent='2 игры';
+ quiet();stop();mode=0;document.getElementById('score').textContent='2 игры';
  g.innerHTML='<h1>Во что сыграем?</h1><p>Выберите игру</p><div class="row"></div>';
  var row=g.lastChild,b=button('',function(){sel=0;if(num===data.length)modern();nextSong()},'tile',row);
  b.innerHTML='<strong>Угадай<br>мелодию</strong><canvas class="disc" width="700" height="700"></canvas><span>▶ '+(num&&num<data.length?'Продолжить · '+num+'/34':'34 мелодии')+'</span>';disc(b.children[1],0);
@@ -65,20 +90,20 @@ function home(){
 }
 function filmScore(){document.getElementById('score').innerHTML='<em>★</em> '+wins+' из 30'}
 function film(){
- stop();mode=4;filmScore();
+ stop();quiet();mode=4;filmScore();
  var id=seq[step],t=movies[id],sheet=Math.floor(id/6),col=id%2,line=Math.floor(id%6/2),wide=2,high=3;
  if(id===21||id===29){sheet=5;wide=1;high=2;col=0;line=id===21?0:1}
  g.innerHTML='<div class="row cinema"><div class="frame"><img alt="Картинка к вопросу"></div><div class="options"><small>КИНО &nbsp; / &nbsp; '+(step+1)+' из 30</small><h2>Что за фильм?</h2></div></div><div id="feedback" role="status"></div><div class="filmnav"></div>';
  var pic=g.querySelector('img'),box=g.querySelector('.options'),note=document.getElementById('feedback'),nav=g.lastChild;
  pic.style.cssText='width:'+wide*104+'%;height:'+high*110+'%;left:'+(-2-col*104)+'%;top:'+(-5-line*110)+'%';
- pic.onerror=function(){if(mode===4&&g.contains(pic)){mode=5;g.innerHTML='<h2>Картинка не загрузилась</h2>';button('Повторить',film).focus();button('На главную',home)}};
+ pic.onerror=function(){if(mode===4&&g.contains(pic)){quiet();mode=5;g.innerHTML='<h2>Картинка не загрузилась</h2>';button('Повторить',film).focus();button('На главную',home)}};
  pic.src='reel'+sheet+'.jpg';
- mix(t.slice()).forEach(function(v){var b=button(v,function(){
- if(mode!==4)return;mode=5;var ok=v===t[0];if(ok)wins++;step++;filmScore();
+ spokenOrder[id].forEach(function(ix){var v=t[ix],b=button(v,function(){
+ if(mode!==4)return;quiet();g.removeChild(g.querySelector('.voice'));mode=5;var ok=v===t[0];if(ok)wins++;step++;filmScore();
  var bs=box.querySelectorAll('button');for(var j=0;j<4;j++){bs[j].disabled=true;if(bs[j].textContent===t[0])bs[j].className='good'}
  if(!ok)b.className='bad';note.textContent=(ok?'Верно! ':'Правильный ответ — ')+t[0];
  button(step===30?'Результат':'Следующий фильм',step===30?filmEnd:film,'next accent',nav).focus();button('На главную',home,'next',nav)
- },'choice',box)});box.querySelector('button').focus()
+ },'choice',box)});box.querySelector('button').focus();readChoices(id)
 }
 function filmEnd(){mode=5;g.innerHTML='<h1>'+wins+' из 30</h1><p>Угадай фильм · Игра окончена</p><div class="row"></div>';var row=g.lastChild;button('Играть ещё раз',function(){resetMovies();film()},'next accent',row).focus();button('На главную',home,'next',row)}
 var heard=false;s.onplaying=function(){if(mode==1){heard=true;document.getElementById('play').textContent='↻ Повторить мелодию';document.getElementById('note').textContent=''}};s.onerror=function(){if(mode!=1)return;mode=0;g.innerHTML='<h2>Запись не открылась</h2>';button('Повторить',function(){ask(current)}).focus();button('На главную',home)};
