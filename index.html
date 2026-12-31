@@ -11,8 +11,16 @@
 body{background-color:#0d1022;background-image:radial-gradient(ellipse at 50% 30%,#333066,transparent 71%)}
 .answers button:disabled{opacity:1}.player:disabled{visibility:hidden}
 @media(max-aspect-ratio:1/1){.tile{width:84vw;height:42vw}.tile strong{font-size:6.4vw}.tile span{font-size:3.7vw}.disc{width:65%;top:16%}.tile:after{top:52%;font-size:7vw}}
+ 
+.tile{width:39vw;height:20vw;margin:1.2vw}.tile strong{font-size:3vw}.tile:after{display:none}.disc{top:12%;width:60%;left:51%}
+.movie{background:linear-gradient(130deg,#ffe599,#ff967c)}.movie img{position:absolute;width:60%;top:13%;left:51%;transform:rotate(12deg)}
+.frame{width:52vw;height:29.25vw;position:relative;overflow:hidden;border-radius:1.2vw;background:#201c35;box-shadow:0 12px 40px #08071866}
+.frame img{position:absolute;max-width:none}
+.options{width:34vw;margin-left:3vw;text-align:left}.options button{display:block;width:100%;margin:1.25vh 0;font-size:1.56vw;padding:.82em 1em;text-align:left;line-height:1.15}.options button:disabled{opacity:1}.options small{color:#ffce90}.options h2{margin:.35em 0;font-size:2.9vw}
+#feedback{margin-top:2vh;min-height:1.3em}.filmnav button{padding:.75em 1.15em}
+@media(max-aspect-ratio:1/1){.tile{width:83vw;height:40vw;margin:2.4vw}.tile strong{font-size:6.4vw}.frame{width:88vw;height:49.5vw}.options{width:88vw;margin:4vw 0 0}.options h2{font-size:6vw}.options button{font-size:4vw;margin:2vw 0}.cinema{flex-direction:column}}
 </style>
-<header><div class="logo"><i style="height:.65em"></i><i style="height:1.35em"></i><i style="height:.95em"></i><i style="height:1.65em"></i><i style="height:.7em"></i><span>Меломан</span></div><b id="score"></b></header>
+<header><div class="logo"><i style="height:.65em"></i><i style="height:1.35em"></i><i style="height:.95em"></i><i style="height:1.65em"></i><i style="height:.7em"></i><span>Игротека</span></div><b id="score"></b></header>
 <main id="game"></main><footer><kbd>← ↑ ↓ →</kbd> Выбор <kbd>OK</kbd> Подтвердить</footer>
 <audio id="song"></audio>
 <script>
@@ -43,14 +51,43 @@ function modern(){
  });home()
 }
 function nextSong(){ask(order[num])}
-function home(){stop();mode=0;score();g.innerHTML='<h1>Угадай мелодию</h1><p>'+(num?'Пройдено '+num+' из '+data.length:data.length+' мелодии · по 15 секунд')+'</p>';var b=button('',nextSong,'tile');b.innerHTML='<strong>Новогодняя<br>музыка</strong><canvas class="disc" width="700" height="700"></canvas><span>▶ &nbsp;'+(num?'Продолжить':'Начать игру')+'</span>';disc(b.children[1],0);b.focus()}
+var movies=[["Ирония судьбы, или С лёгким паром!", "Служебный роман", "Вокзал для двоих", "Москва слезам не верит"], ["Иван Васильевич меняет профессию", "Кин-дза-дза!", "Формула любви", "Человек с бульвара Капуцинов"], ["Карнавальная ночь", "Девчата", "Весёлые ребята", "Девушка без адреса"], ["Джентльмены удачи", "Бриллиантовая рука", "Кавказская пленница", "Операция «Ы»"], ["Чародеи", "Старый Новый год", "Обыкновенное чудо", "Гостья из будущего"], ["Ёлки 1914", "Бедная Саша", "Зигзаг удачи", "Приходи на меня посмотреть"], ["Отпуск по обмену", "Пока ты спал", "Неспящие в Сиэтле", "Интуиция"], ["Реальная любовь", "Дневник Бриджит Джонс", "Рождество на двоих", "Ноттинг Хилл"], ["Крепкий орешек", "Смертельное оружие", "Скорость", "Захват"], ["Рождественская история", "Хранитель времени", "Семьянин", "Чудо на 34-й улице"], ["Рождественские хроники", "Санта-Клаус", "Рождество с неудачниками", "Секретная служба Санта-Клауса"], ["Клаус", "Хранители снов", "Снежная королева", "Холодное сердце"], ["Титаник", "Посейдон", "Перл-Харбор", "В сердце моря"], ["Назад в будущее", "Форсаж", "Такси", "Угнать за 60 секунд"], ["Начало", "Матрица", "Доктор Стрэндж", "Довод"], ["Интерстеллар", "Гравитация", "Марсианин", "Пассажиры"], ["Пираты Карибского моря", "Остров сокровищ", "Хозяин морей", "Круиз по джунглям"], ["Форрест Гамп", "Терминал", "Зелёная миля", "Изгой"], ["Ёлки", "Страна ОЗ", "С Новым годом, мамы!", "Снежный ангел"], ["Тариф Новогодний", "Питер FM", "Громкая связь", "Мой парень — ангел"], ["Полицейский с Рублёвки. Новогодний беспредел", "Особенности национальной охоты", "Самый лучший день", "Горько!"], ["Серебряные коньки", "Лёд", "Снегурочка против всех", "Последний богатырь"], ["Морозко", "Варвара-краса, длинная коса", "По щучьему велению", "Марья-искусница"], ["Двенадцать месяцев", "Золушка", "Снежная сказка", "Три орешка для Золушки"], ["Один дома", "Трудный ребёнок", "Богатенький Ричи", "Деннис-мучитель"], ["Полярный экспресс", "Рождественский поезд", "Гарри Поттер и философский камень", "Хроники Нарнии"], ["Эльф", "Ноэль", "Санта и компания", "Мальчик по имени Рождество"], ["Плохой Санта", "Пережить Рождество", "Несносные боссы", "Очень плохие мамочки 2"], ["Подарок на Рождество", "Дети без присмотра", "Мистер Бин", "Четыре Рождества"], ["Гринч — похититель Рождества", "Кошмар перед Рождеством", "Рождество Маппетов", "Рождественская сказка"]];
+var seq=[],step=0,wins=0,sel=0;
+function resetMovies(){step=wins=0;seq=mix(movies.map(function(t,i){return i}))}
+resetMovies();
+function home(){
+ stop();mode=0;document.getElementById('score').textContent='2 игры';
+ g.innerHTML='<h1>Во что сыграем?</h1><p>Выберите игру</p><div class="row"></div>';
+ var row=g.lastChild,b=button('',function(){sel=0;if(num===data.length)modern();nextSong()},'tile',row);
+ b.innerHTML='<strong>Угадай<br>мелодию</strong><canvas class="disc" width="700" height="700"></canvas><span>▶ '+(num&&num<data.length?'Продолжить · '+num+'/34':'34 мелодии')+'</span>';disc(b.children[1],0);
+ var f=button('',function(){sel=1;if(step===30)resetMovies();film()},'tile movie',row);
+ f.innerHTML='<strong>Угадай<br>фильм</strong><img alt="" src="clap.svg"><span>▶ '+(step&&step<30?'Продолжить · '+step+'/30':'30 картинок')+'</span>';row.children[sel].focus()
+}
+function filmScore(){document.getElementById('score').innerHTML='<em>★</em> '+wins+' из 30'}
+function film(){
+ stop();mode=4;filmScore();
+ var id=seq[step],t=movies[id],sheet=Math.floor(id/6),col=id%2,line=Math.floor(id%6/2),wide=2,high=3;
+ if(id===21||id===29){sheet=5;wide=1;high=2;col=0;line=id===21?0:1}
+ g.innerHTML='<div class="row cinema"><div class="frame"><img alt="Картинка к вопросу"></div><div class="options"><small>КИНО &nbsp; / &nbsp; '+(step+1)+' из 30</small><h2>Что за фильм?</h2></div></div><div id="feedback" role="status"></div><div class="filmnav"></div>';
+ var pic=g.querySelector('img'),box=g.querySelector('.options'),note=document.getElementById('feedback'),nav=g.lastChild;
+ pic.style.cssText='width:'+wide*104+'%;height:'+high*110+'%;left:'+(-2-col*104)+'%;top:'+(-5-line*110)+'%';
+ pic.onerror=function(){if(mode===4&&g.contains(pic)){mode=5;g.innerHTML='<h2>Картинка не загрузилась</h2>';button('Повторить',film).focus();button('На главную',home)}};
+ pic.src='reel'+sheet+'.jpg';
+ mix(t.slice()).forEach(function(v){var b=button(v,function(){
+ if(mode!==4)return;mode=5;var ok=v===t[0];if(ok)wins++;step++;filmScore();
+ var bs=box.querySelectorAll('button');for(var j=0;j<4;j++){bs[j].disabled=true;if(bs[j].textContent===t[0])bs[j].className='good'}
+ if(!ok)b.className='bad';note.textContent=(ok?'Верно! ':'Правильный ответ — ')+t[0];
+ button(step===30?'Результат':'Следующий фильм',step===30?filmEnd:film,'next accent',nav).focus();button('На главную',home,'next',nav)
+ },'choice',box)});box.querySelector('button').focus()
+}
+function filmEnd(){mode=5;g.innerHTML='<h1>'+wins+' из 30</h1><p>Угадай фильм · Игра окончена</p><div class="row"></div>';var row=g.lastChild;button('Играть ещё раз',function(){resetMovies();film()},'next accent',row).focus();button('На главную',home,'next',row)}
 var heard=false;s.onplaying=function(){if(mode==1){heard=true;document.getElementById('play').textContent='↻ Повторить мелодию';document.getElementById('note').textContent=''}};s.onerror=function(){if(mode!=1)return;mode=0;g.innerHTML='<h2>Запись не открылась</h2>';button('Повторить',function(){ask(current)}).focus();button('На главную',home)};
 function play(){clearTimeout(timer);if(s.readyState)s.currentTime=0;var r=s.play();if(r&&r.catch)r.catch(function(){if(mode==1){var p=document.getElementById('play');p.innerHTML='▶ Включить мелодию';p.focus()}})}
 function ask(i){heard=false;current=i;mode=1;var q=data[i];g.innerHTML='<small style="color:'+q[1]+'">'+names[groups[i]]+' · Вопрос '+(num+1)+' из '+data.length+'</small><h2>'+q[2]+'</h2><button class="player" id="play">↻ Повторить мелодию</button><div class="answers"></div><div id="note" role="status"></div>';document.getElementById('play').onclick=play;q[3].forEach(function(v,k){var b=document.createElement('button');b.textContent=v;b.onclick=function(){answer(k)};g.querySelector('.answers').appendChild(b)});g.querySelector('.answers button').focus();s.src=files[i];play()}
 function answer(k){if(mode!=1)return;if(!heard){document.getElementById('note').textContent='Сначала включите мелодию';return;}mode=2;stop();document.getElementById('play').disabled=true;var q=data[current],ok=k==q[4];num++;if(ok)points++;score();done[current]=ok?'✓ Верно':'✕ Ошибка';var bs=g.querySelectorAll('.answers button');bs[k].className='bad';bs[q[4]].className='good';for(var j=0;j<4;j++)bs[j].disabled=true;
 
 var note=g.lastChild;note.textContent=(ok?'Верно! ':'Правильный ответ — ')+q[3][q[4]];var box=document.createElement('div');box.className='actions';g.appendChild(box);if(num==data.length){button('Результат',end,'next accent',box)}else{button('Следующая мелодия',nextSong,'next accent',box);button('На главную',home,'next',box)}box.firstChild.focus()}
-function end(){stop();mode=3;g.innerHTML='<h1>'+points+' из '+data.length+'</h1><p>Игра окончена</p>';button('Играть ещё раз',modern,'accent').focus()}
+function end(){stop();mode=3;g.innerHTML='<h1>'+points+' из '+data.length+'</h1><p>Игра окончена</p>';button('Играть ещё раз',function(){modern();nextSong()},'accent').focus();button('На главную',home)}
 document.onkeydown=function(e){var k=e.keyCode,bs=g.querySelectorAll('button:enabled'),i=Array.prototype.indexOf.call(bs,document.activeElement);if(k==13||k==32){e.preventDefault();if(!e.repeat&&i>=0)bs[i].click();return}if(k<37||k>40)return;e.preventDefault();var d=k<39?-1:1;if(mode==1&&innerWidth>innerHeight&&(k==38||k==40)){i=k==38?Math.max(0,i-2):i==0?1:i<3?i+2:0}else i=(i+d+bs.length)%bs.length;bs[i].focus()};modern()
 </script></html>
 
